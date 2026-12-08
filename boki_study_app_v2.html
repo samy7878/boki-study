@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f7fb">
+<title>わたしの簿記トレーニング</title>
+<style>
+:root{--ink:#243047;--muted:#65718a;--blue:#315fbd;--pale:#edf2ff;--line:#e2e7f0;--bg:#f5f7fb;--good:#18794e;--bad:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;line-height:1.65}
+header{padding:22px 18px 16px;background:white;border-bottom:1px solid var(--line)}h1{font-size:21px;margin:0 0 4px}header p{margin:0;color:var(--muted);font-size:13px}
+main{max-width:720px;margin:0 auto;padding:16px 14px 42px}.tabs{display:flex;gap:7px;overflow-x:auto;padding:10px 0 14px}.tab{white-space:nowrap;border:1px solid var(--line);background:white;color:var(--ink);border-radius:20px;padding:8px 13px;font-size:13px}.tab.active{background:var(--blue);color:white;border-color:var(--blue)}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:17px;margin:0 0 13px;box-shadow:0 2px 8px #24304708}.muted{color:var(--muted);font-size:13px}.big{font-size:27px;font-weight:750}.topic-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:13px 0}.topic{border:1px solid var(--line);background:#fff;border-radius:11px;padding:11px 9px;text-align:left;color:var(--ink);font-size:13px}.topic.selected{border:2px solid var(--blue);background:var(--pale);padding:10px 8px}.btn{border:0;border-radius:12px;background:var(--blue);color:white;font-size:15px;font-weight:650;padding:13px 16px;width:100%;margin-top:8px}.btn.secondary{background:#e9eef8;color:var(--ink)}.btn:disabled{opacity:.45}.question{font-size:18px;font-weight:650;margin:12px 0 18px}.choice{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;background:white;padding:13px;margin:8px 0;font-size:15px;color:var(--ink)}.choice:disabled{opacity:1}.choice.chosen{border-color:var(--blue);background:var(--pale)}.choice.correct{border-color:var(--good);background:#eaf7f0}.choice.incorrect{border-color:var(--bad);background:#fff0ef}.feedback{border-radius:12px;padding:13px;margin-top:14px;background:#f2f5fa}.feedback.good{background:#eaf7f0}.feedback.bad{background:#fff0ef}.smallrow{display:flex;justify-content:space-between;gap:10px;align-items:center}.pill{font-size:12px;background:#edf1f7;padding:4px 9px;border-radius:20px;color:#4d5a70}.progress{height:7px;background:#e8edf5;border-radius:8px;overflow:hidden;margin:12px 0}.progress>div{height:100%;background:var(--blue)}.item{padding:13px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.item strong{display:block}.item p{margin:5px 0;font-size:14px}.hide{display:none}.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stat{background:#f5f7fb;border-radius:12px;padding:12px 8px;text-align:center}.stat .big{font-size:22px}.danger{color:var(--bad)}footer{text-align:center;color:var(--muted);font-size:11px;padding:10px}
+</style>
+</head>
+<body>
+<header><h1>わたしの簿記トレーニング</h1><p>自分のペースで、少しずつ理解を積み重ねよう。</p></header>
+<main>
+<nav class="tabs">
+<button class="tab active" data-view="home">ホーム</button>
+<button class="tab" data-view="quiz">問題</button>
+<button class="tab" data-view="wrong">間違えた問題</button>
+<button class="tab" data-view="history">学習履歴</button>
+</nav>
+<section id="home">
+<div class="card">
+<div class="muted">これまでの学習</div>
+<div class="statgrid" style="margin-top:10px">
+<div class="stat"><div class="big" id="totalCount">0</div><div class="muted">解答数</div></div>
+<div class="stat"><div class="big" id="rateCount">—</div><div class="muted">正答率</div></div>
+<div class="stat"><div class="big" id="wrongCount">0</div><div class="muted">復習待ち</div></div>
+</div>
+</div>
+<div class="card">
+<strong>学習する分野を選ぼう</strong>
+<p class="muted">「すべて」または、学びたい分野を1つ選べます。</p>
+<div id="topicGrid" class="topic-grid"></div>
+<button class="btn" id="startSelected">選んだ分野の問題を解く</button>
+<button class="btn secondary" id="startAll">全分野からランダムに解く</button>
+</div>
+<div class="card"><strong>収録内容</strong><p class="muted" id="questionCountText">全11分野・練習問題110問</p><p class="muted">4択問題と○×問題、答え合わせ、解説、間違えた問題の復習に対応しています。学習履歴はこのiPhoneのブラウザ内に保存します。</p></div>
+</section>
+<section id="quiz" class="hide">
+<div class="card">
+<div class="smallrow"><span class="pill" id="quizTopic">分野</span><span class="muted" id="quizProgress">0 / 0</span></div>
+<div class="progress"><div id="progressBar" style="width:0%"></div></div>
+<div class="muted" id="quizType"></div>
+<div class="question" id="questionText"></div>
+<div id="choices"></div>
+<div id="feedback"></div>
+<button class="btn hide" id="nextButton">次の問題へ</button>
+<button class="btn secondary hide" id="finishButton">ホームに戻る</button>
+</div>
+</section>
+<section id="wrong" class="hide"><div class="card"><div class="smallrow"><strong>間違えた問題</strong><span class="pill" id="wrongTotal">0問</span></div><p class="muted">正解すると復習リストから自動で外れます。</p><div id="wrongList"></div><button class="btn" id="reviewWrong">間違えた問題を解き直す</button></div></section>
+<section id="history" class="hide"><div class="card"><strong>学習履歴</strong><p class="muted">このiPhone・このブラウザに保存された解答履歴です。</p><div id="historyStats"></div><div id="historyList"></div><button class="btn secondary" id="resetButton">学習履歴をリセット</button></div></section>
+<footer>学習データはこの端末のブラウザ内に保存されます。</footer>
+</main>
+<script>
+const topics=["仕訳","現金・預金","商品売買","固定資産","有価証券","外貨建取引","リース取引","収益・費用","税金","決算・財務諸表","工業簿記"];
+// id 1〜6 は旧アプリの履歴を引き継ぐため変更しない
+const questions = [
+{id:1,type:"○×",q:"商品を仕入れ、代金を現金で支払った。仕訳では「仕入」を借方に記入する。",opts:["○","×"],a:0,ex:"仕入は費用なので借方に記入します。現金で支払ったため、現金（資産）は貸方に記入します。",topic:"仕訳"},
+{id:2,type:"4択",q:"現金で備品10,000円を購入したとき、貸方に記入する勘定科目はどれ？",opts:["備品","現金","消耗品費","買掛金"],a:1,ex:"現金で支払っているため、現金の減少を貸方に記入します。備品は資産の増加なので借方です。",topic:"固定資産"},
+{id:3,type:"○×",q:"借入金は返済する義務があるため、負債に分類される。",opts:["○","×"],a:0,ex:"借入金は将来返済する義務があるため、負債です。",topic:"勘定科目"},
+{id:4,type:"4択",q:"売掛金はどのグループに分類される？",opts:["資産","負債","純資産","収益"],a:0,ex:"売掛金は、商品を掛けで販売した代金を後日受け取る権利なので資産です。",topic:"商品売買"},
+{id:5,type:"○×",q:"水道光熱費は収益に分類される。",opts:["○","×"],a:1,ex:"水道光熱費は事業で使用した電気・ガス・水道の費用です。費用に分類されます。",topic:"収益・費用"},
+{id:6,type:"4択",q:"商品を掛けで販売したとき、借方に記入する勘定科目はどれ？",opts:["売上","売掛金","買掛金","仕入"],a:1,ex:"掛けで販売すると、後日代金を受け取る権利である売掛金が増加するため借方です。",topic:"商品売買"},
+
+{id:7,type:"4択",q:"商品を掛けで仕入れたとき、貸方に記入する科目は？",opts:["仕入","買掛金","売掛金","現金"],a:1,ex:"後日代金を支払う義務が生じるため、買掛金（負債）の増加を貸方に記入します。",topic:"仕訳"},
+{id:8,type:"○×",q:"資産が増加したときは、原則として借方に記入する。",opts:["○","×"],a:0,ex:"資産の増加は借方、減少は貸方です。",topic:"仕訳"},
+{id:9,type:"4択",q:"商品を現金で販売したとき、貸方に記入する科目は？",opts:["現金","売上","仕入","売掛金"],a:1,ex:"商品を販売したことで売上（収益）が発生するため、貸方に記入します。",topic:"仕訳"},
+{id:10,type:"○×",q:"費用が発生したときは、原則として借方に記入する。",opts:["○","×"],a:0,ex:"費用の増加は借方に記入します。収益の増加は貸方です。",topic:"仕訳"},
+
+{id:11,type:"4択",q:"小口現金を補給するため、当座預金から現金を引き出した。借方科目は？",opts:["当座預金","現金","小口現金","受取利息"],a:1,ex:"現金が増加するため借方は現金です。当座預金は減少するため貸方です。",topic:"現金・預金"},
+{id:12,type:"○×",q:"他人振出小切手を受け取った場合、通常は現金として処理する。",opts:["○","×"],a:0,ex:"他人振出小切手は通貨代用証券として現金に含めて処理します。",topic:"現金・預金"},
+{id:13,type:"4択",q:"銀行に預け入れている普通預金は、どの勘定科目で処理する？",opts:["現金","普通預金","当座借越","受取手形"],a:1,ex:"普通預金口座の預金は普通預金勘定で処理します。",topic:"現金・預金"},
+{id:14,type:"○×",q:"銀行勘定調整表は、会社の帳簿残高と銀行残高の不一致原因を整理するために作成する。",opts:["○","×"],a:0,ex:"両者の残高が異なる原因を整理し、正しい残高を確認するための表です。",topic:"現金・預金"},
+{id:15,type:"4択",q:"当座預金の残高を超えて小切手を振り出す契約により生じる借方残高の科目は？",opts:["現金過不足","当座借越","支払手形","短期借入金"],a:1,ex:"銀行との当座借越契約に基づく超過額は当座借越として負債処理します。",topic:"現金・預金"},
+{id:16,type:"○×",q:"現金過不足の原因が決算日までに判明しない場合、雑損または雑益で処理する。",opts:["○","×"],a:0,ex:"原因不明の現金過不足は、決算時に雑損または雑益へ振り替えます。",topic:"現金・預金"},
+{id:17,type:"4択",q:"銀行から受け取った利息は、通常どの勘定科目で処理する？",opts:["支払利息","受取利息","受取手数料","雑損"],a:1,ex:"預金についた利息は収益であり、受取利息で処理します。",topic:"現金・預金"},
+{id:18,type:"○×",q:"自分が振り出した小切手を受け取った場合、受取時に現金として処理する。",opts:["○","×"],a:1,ex:"自己振出小切手を受け取った場合は、当座預金の増加として処理します。",topic:"現金・預金"},
+{id:19,type:"4択",q:"帳簿上の現金が実際有高より5,000円多い。現金過不足の仕訳で貸方に記入する科目は？",opts:["現金","現金過不足","雑損","雑益"],a:1,ex:"帳簿上の現金を減らすため、現金を貸方、現金過不足を借方に記入します。",topic:"現金・預金"},
+{id:20,type:"○×",q:"定期預金は、通常、現金勘定で処理する。",opts:["○","×"],a:1,ex:"定期預金は普通預金や当座預金とは区別して、定期預金勘定などで処理します。",topic:"現金・預金"},
+
+{id:21,type:"4択",q:"仕入先から商品を掛けで仕入れたときに増加する負債は？",opts:["売掛金","買掛金","前受金","未払金"],a:1,ex:"通常の商品仕入れを掛けで行った場合、買掛金が増加します。",topic:"商品売買"},
+{id:22,type:"○×",q:"仕入返品を行った場合、仕入高から控除する処理を行う。",opts:["○","×"],a:0,ex:"仕入返品は仕入の取り消しなので、仕入高から控除します。",topic:"商品売買"},
+{id:23,type:"4択",q:"売上原価を三分法で計算するときの基本式は？",opts:["期首商品棚卸高＋当期仕入高－期末商品棚卸高","売上高－売掛金","期末商品棚卸高＋売上高","当期仕入高－売上高"],a:0,ex:"売上原価＝期首商品棚卸高＋当期仕入高－期末商品棚卸高です。",topic:"商品売買"},
+{id:24,type:"○×",q:"商品を販売したとき、三分法では売上勘定を貸方に記入する。",opts:["○","×"],a:0,ex:"売上は収益なので、発生したとき貸方に記入します。",topic:"商品売買"},
+{id:25,type:"4択",q:"商品を販売し、代金の一部を現金、残額を後日受け取ることにした。後日受け取る額の科目は？",opts:["買掛金","売掛金","前払金","未払金"],a:1,ex:"商品販売代金の未回収分は売掛金です。",topic:"商品売買"},
+{id:26,type:"○×",q:"仕入割引は、代金を早期に支払ったことによる金融上の利益として扱う。",opts:["○","×"],a:0,ex:"仕入割引は早期決済による金融上の利益で、仕入返品・値引とは性質が異なります。",topic:"商品売買"},
+{id:27,type:"4択",q:"期末に商品棚卸を行う主な目的は？",opts:["現金を数えるため","期末商品と売上原価を確定するため","売掛金を回収するため","固定資産を評価するため"],a:1,ex:"実地棚卸で期末商品有高を把握し、売上原価を計算します。",topic:"商品売買"},
+{id:28,type:"○×",q:"商品を仕入れた際の引取運賃は、通常、仕入原価に含める。",opts:["○","×"],a:0,ex:"仕入に直接かかった引取運賃などは仕入諸掛として取得原価に含めます。",topic:"商品売買"},
+{id:29,type:"4択",q:"売上値引を行った場合、通常、何を減額する？",opts:["売上高","仕入高","現金","資本金"],a:0,ex:"販売価格の値引きは売上の取り消しに相当するため、売上高から控除します。",topic:"商品売買"},
+{id:30,type:"○×",q:"期末商品棚卸高は、売上原価の計算上、当期仕入高に加算する。",opts:["○","×"],a:1,ex:"期末商品棚卸高は売上原価から控除します。",topic:"商品売買"},
+
+{id:31,type:"4択",q:"建物を取得したとき、取得原価に含めるものは？",opts:["取得後の通常の修繕費","購入代価と取得に直接要した費用","毎年の固定資産税","火災保険料の全額"],a:1,ex:"購入代価に仲介手数料や登記費用など取得に直接要した費用を加えます。",topic:"固定資産"},
+{id:32,type:"○×",q:"減価償却は、固定資産の取得原価を使用期間にわたって費用配分する手続きである。",opts:["○","×"],a:0,ex:"固定資産の取得原価を耐用年数にわたり各期の費用として配分します。",topic:"固定資産"},
+{id:33,type:"4択",q:"取得原価120,000円、残存価額0円、耐用年数4年の定額法による年間減価償却費は？",opts:["15,000円","30,000円","40,000円","120,000円"],a:1,ex:"定額法では（取得原価－残存価額）÷耐用年数。120,000円÷4年＝30,000円です。",topic:"固定資産"},
+{id:34,type:"○×",q:"固定資産を売却して帳簿価額より高い金額を受け取った場合、固定資産売却益が生じる。",opts:["○","×"],a:0,ex:"売却価額が帳簿価額を上回る差額は固定資産売却益です。",topic:"固定資産"},
+{id:35,type:"4択",q:"土地は通常、時間の経過による価値の減少を費用配分する減価償却を行う？",opts:["行う","行わない","取得翌期だけ行う","売却時に必ず行う"],a:1,ex:"土地は通常、耐用年数を見積もれず価値が減少しないものとして、減価償却しません。",topic:"固定資産"},
+{id:36,type:"○×",q:"資本的支出は、固定資産の価値や耐用年数を増加させる支出などをいう。",opts:["○","×"],a:0,ex:"価値を高めたり使用可能期間を延長したりする支出は資本的支出として資産計上します。",topic:"固定資産"},
+{id:37,type:"4択",q:"固定資産の通常の維持・修理にかかった費用は、一般に何で処理する？",opts:["建物","修繕費","資本金","減価償却累計額"],a:1,ex:"通常の維持・修理である収益的支出は修繕費として費用処理します。",topic:"固定資産"},
+{id:38,type:"○×",q:"減価償却累計額は、間接法で減価償却を記録するときに用いる評価勘定である。",opts:["○","×"],a:0,ex:"間接法では減価償却費を借方、減価償却累計額を貸方に記入します。",topic:"固定資産"},
+{id:39,type:"4択",q:"備品の帳簿価額を求める式として正しいものは？",opts:["取得原価＋減価償却累計額","取得原価－減価償却累計額","売却価額－取得原価","取得原価×耐用年数"],a:1,ex:"帳簿価額は取得原価から減価償却累計額を差し引いて求めます。",topic:"固定資産"},
+{id:40,type:"○×",q:"固定資産を除却したときは、帳簿価額を取り除き、必要に応じて固定資産除却損を計上する。",opts:["○","×"],a:0,ex:"使用をやめて除却する場合、固定資産と減価償却累計額を取り消し、残る帳簿価額などを除却損として処理します。",topic:"固定資産"},
+
+{id:41,type:"4択",q:"売買目的有価証券は、決算時に原則としてどの価額で評価する？",opts:["取得原価","時価","額面金額","ゼロ"],a:1,ex:"売買目的有価証券は時価で評価し、評価差額を損益として処理します。",topic:"有価証券"},
+{id:42,type:"○×",q:"満期保有目的の債券は、満期まで保有する積極的な意思と能力がある場合に分類される。",opts:["○","×"],a:0,ex:"満期まで保有する意図と能力がある債券は満期保有目的の債券に分類されます。",topic:"有価証券"},
+{id:43,type:"4択",q:"株式を売買目的で購入したとき、購入手数料は通常どのように扱う？",opts:["取得原価に含める","必ず支払利息にする","売上にする","資本金に加える"],a:0,ex:"有価証券の取得に直接要した購入手数料は、通常、取得原価に含めます。",topic:"有価証券"},
+{id:44,type:"○×",q:"保有株式について配当金を受け取る権利が確定した場合、受取配当金を計上する。",opts:["○","×"],a:0,ex:"配当金を受け取る権利が確定したとき、受取配当金などの収益を認識します。",topic:"有価証券"},
+{id:45,type:"4択",q:"債券の額面金額と取得価額との差額が金利の調整と認められる場合、満期保有目的債券で用いる処理は？",opts:["定額法などによる償却原価法","減価償却","棚卸計算法","直接法"],a:0,ex:"金利調整差額は、償却原価法により利息の調整として期間配分します。",topic:"有価証券"},
+{id:46,type:"○×",q:"売買目的有価証券の時価が取得原価を下回った場合、評価損を計上する。",opts:["○","×"],a:0,ex:"売買目的有価証券は時価評価し、時価が下落した場合は評価損を認識します。",topic:"有価証券"},
+{id:47,type:"4択",q:"債券を保有して受け取る利息は、通常どの勘定科目で処理する？",opts:["受取利息","受取配当金","売上","有価証券利息"],a:3,ex:"債券の利息は有価証券利息で処理するのが一般的です。",topic:"有価証券"},
+{id:48,type:"○×",q:"その他有価証券の評価差額は、売買目的有価証券と同じように必ず当期の損益に計上する。",opts:["○","×"],a:1,ex:"その他有価証券の評価差額は、原則として純資産に計上するなど、売買目的有価証券とは扱いが異なります。",topic:"有価証券"},
+{id:49,type:"4択",q:"株式を売却し、売却価額が帳簿価額を上回ったときの差額は？",opts:["有価証券売却益","受取配当金","支払利息","固定資産売却益"],a:0,ex:"有価証券の売却価額と帳簿価額の差額がプラスなら有価証券売却益です。",topic:"有価証券"},
+{id:50,type:"○×",q:"株式の配当金は、株式を保有していることにより受け取る収益である。",opts:["○","×"],a:0,ex:"株式の配当金は受取配当金として収益に計上します。",topic:"有価証券"},
+
+{id:51,type:"4択",q:"外貨建取引を発生時に円換算するとき、通常用いる為替相場は？",opts:["取引発生時の為替相場","決算日の為替相場だけ","前期末の為替相場","任意の相場"],a:0,ex:"取引発生時の為替相場（原則として直物為替相場）で円換算します。",topic:"外貨建取引"},
+{id:52,type:"○×",q:"外貨建売掛金は、決算時に原則として決算時の為替相場で換算する。",opts:["○","×"],a:0,ex:"外貨建金銭債権債務は、決算時の為替相場で換算し、差額を為替差損益として処理します。",topic:"外貨建取引"},
+{id:53,type:"4択",q:"1ドル＝100円のときに100ドルの商品を掛けで仕入れた。仕入の円換算額は？",opts:["100円","1,000円","10,000円","100,000円"],a:2,ex:"100ドル×100円＝10,000円です。",topic:"外貨建取引"},
+{id:54,type:"○×",q:"円安になると、外貨建買掛金を円換算した金額は一般に増加する。",opts:["○","×"],a:0,ex:"同じ外貨額でも1単位あたりの円価値が上がるため、円換算額は増加します。",topic:"外貨建取引"},
+{id:55,type:"4択",q:"外貨建買掛金の決済時、決済額が帳簿価額より円換算で大きくなった場合に生じるのは？",opts:["為替差益","為替差損","受取利息","売上割引"],a:1,ex:"支払う円貨が増えたため、為替差損が生じます。",topic:"外貨建取引"},
+{id:56,type:"○×",q:"外貨建売掛金を回収するとき、円換算額が当初計上額より大きければ為替差益となる。",opts:["○","×"],a:0,ex:"受け取る円貨が増えるため、為替差益となります。",topic:"外貨建取引"},
+{id:57,type:"4択",q:"決算日に外貨建金銭債務を換算した結果、円換算額が増加した。通常の差額は？",opts:["為替差益","為替差損","売上","雑益"],a:1,ex:"債務の円換算額が増加すると返済負担が増えるため、為替差損です。",topic:"外貨建取引"},
+{id:58,type:"○×",q:"外貨建取引の換算で生じる差額は、為替差損益として処理することがある。",opts:["○","×"],a:0,ex:"取引発生時と決済時・決算時の為替相場の差から為替差損益が生じます。",topic:"外貨建取引"},
+{id:59,type:"4択",q:"1ユーロ＝150円のとき、200ユーロの売掛金を計上した。円換算額は？",opts:["3,000円","15,000円","30,000円","300,000円"],a:2,ex:"200ユーロ×150円＝30,000円です。",topic:"外貨建取引"},
+{id:60,type:"○×",q:"外貨建取引では、外貨額のまま日本円の帳簿に記録する。",opts:["○","×"],a:1,ex:"日本円で記帳するため、取引発生時などの為替相場で円換算します。",topic:"外貨建取引"},
+
+{id:61,type:"4択",q:"リース取引で、借手がリース物件を使用する権利を得る取引は何と呼ばれる？",opts:["リース","委託販売","割賦販売","手形貸付"],a:0,ex:"リースは、一定期間、資産を使用する権利を対価と引き換えに得る取引です。",topic:"リース取引"},
+{id:62,type:"○×",q:"ファイナンス・リースは、一般に中途解約が難しく、借手が実質的に購入した場合に近い性質を持つ。",opts:["○","×"],a:0,ex:"解約不能・フルペイアウトの性格を持ち、経済的には購入に近い取引です。",topic:"リース取引"},
+{id:63,type:"4択",q:"従来の簿記学習で、ファイナンス・リースを売買処理する場合、開始時に借手が計上する組合せは？",opts:["リース資産／リース債務","支払リース料／現金","現金／売上","仕入／買掛金"],a:0,ex:"売買処理では、リース資産とリース債務を計上します。",topic:"リース取引"},
+{id:64,type:"○×",q:"リース料を支払ったとき、リース債務を減額する処理を行う場合がある。",opts:["○","×"],a:0,ex:"ファイナンス・リースの売買処理では、支払額のうち元本相当額でリース債務を減額します。",topic:"リース取引"},
+{id:65,type:"4択",q:"リース資産を計上した後、通常行う費用配分は？",opts:["減価償却","棚卸減耗損","貸倒引当金繰入","法人税等"],a:0,ex:"リース資産も固定資産と同様に、耐用年数やリース期間などに基づいて減価償却します。",topic:"リース取引"},
+{id:66,type:"○×",q:"オペレーティング・リースは、従来の簿記の基本的な処理では、支払リース料を費用処理する。",opts:["○","×"],a:0,ex:"従来の学習上の処理では、オペレーティング・リースの支払額をリース料として費用処理します。会計基準の改正・適用時期には注意してください。",topic:"リース取引"},
+{id:67,type:"4択",q:"リース開始時にリース資産とリース債務を同額で計上した。借方科目は？",opts:["リース債務","リース資産","支払利息","現金"],a:1,ex:"資産の増加であるリース資産を借方、負債の増加であるリース債務を貸方に記入します。",topic:"リース取引"},
+{id:68,type:"○×",q:"リース債務は、借手が将来支払うリース料に関係する負債である。",opts:["○","×"],a:0,ex:"リース債務はリース契約に基づく将来の支払義務を表します。",topic:"リース取引"},
+{id:69,type:"4択",q:"リース料の支払額に利息相当額が含まれる場合、その利息部分の勘定科目は？",opts:["支払利息","受取利息","売上","減価償却累計額"],a:0,ex:"利息相当額は支払利息として費用処理します。",topic:"リース取引"},
+{id:70,type:"○×",q:"リース資産は、契約終了まで一切減価償却しない。",opts:["○","×"],a:1,ex:"売買処理するファイナンス・リースでは、リース資産を減価償却します。",topic:"リース取引"},
+
+{id:71,type:"4択",q:"商品を販売して得た対価は、通常どの分類に該当する？",opts:["資産","負債","収益","費用"],a:2,ex:"商品販売による売上は収益です。",topic:"収益・費用"},
+{id:72,type:"○×",q:"給料は、従業員に労働の対価として支払う費用である。",opts:["○","×"],a:0,ex:"給料は事業活動に伴う費用として処理します。",topic:"収益・費用"},
+{id:73,type:"4択",q:"当期に発生したが、まだ支払っていない水道光熱費は何で処理する？",opts:["未払費用","前払費用","前受収益","未収収益"],a:0,ex:"費用が発生済みで未払いの場合、未払費用を計上します。",topic:"収益・費用"},
+{id:74,type:"○×",q:"翌期分の保険料を当期に支払った場合、決算で未経過分を前払費用に振り替える。",opts:["○","×"],a:0,ex:"翌期に対応する費用は当期の費用ではないため、前払費用として資産計上します。",topic:"収益・費用"},
+{id:75,type:"4択",q:"サービスを提供する前に代金を受け取った場合、一般に何を計上する？",opts:["売掛金","前受金","未払金","仕入"],a:1,ex:"サービス提供前に受け取った代金は、提供義務が残るため前受金などの負債です。",topic:"収益・費用"},
+{id:76,type:"○×",q:"収益は、現金を受け取ったときに限って計上する。",opts:["○","×"],a:1,ex:"発生主義・収益認識の考え方に基づき、現金の受取時と収益計上時が異なる場合があります。",topic:"収益・費用"},
+{id:77,type:"4択",q:"当期分の利息をまだ受け取っていない。決算で計上する科目は？",opts:["未収収益","未払費用","前受収益","前払費用"],a:0,ex:"当期に発生した収益で未回収のものは未収収益です。",topic:"収益・費用"},
+{id:78,type:"○×",q:"減価償却費は、現金の支出を伴わない費用の代表例である。",opts:["○","×"],a:0,ex:"取得時に支出した固定資産の原価を期間配分する費用であり、計上時に現金支出はありません。",topic:"収益・費用"},
+{id:79,type:"4択",q:"費用と収益を対応させ、適切な期間損益を計算する考え方は？",opts:["費用収益対応の原則","企業実体の公準","現金主義","単一性の原則"],a:0,ex:"当期の収益を得るために発生した費用を対応させて、期間損益を計算します。",topic:"収益・費用"},
+{id:80,type:"○×",q:"前受収益は、将来の期間に属する収益を先に受け取ったものである。",opts:["○","×"],a:0,ex:"前受収益は、受取済みでもまだ提供期間が到来していない部分を表す負債です。",topic:"収益・費用"},
+
+{id:81,type:"4択",q:"法人税、住民税及び事業税をまとめて処理する代表的な費用科目は？",opts:["租税公課","法人税等","支払利息","預り金"],a:1,ex:"法人税、住民税及び事業税は法人税等として処理します。",topic:"税金"},
+{id:82,type:"○×",q:"消費税の税抜方式では、仮受消費税と仮払消費税を区別して記録する。",opts:["○","×"],a:0,ex:"売上時の仮受消費税と仕入時の仮払消費税を区別して処理します。",topic:"税金"},
+{id:83,type:"4択",q:"商品を税抜10,000円、消費税率10%で掛け販売した。売掛金の金額は？",opts:["10,000円","10,100円","11,000円","12,000円"],a:2,ex:"税抜価格10,000円に消費税1,000円を加え、売掛金は11,000円です。",topic:"税金"},
+{id:84,type:"○×",q:"従業員の給与から天引きした源泉所得税は、会社の費用として処理する。",opts:["○","×"],a:1,ex:"会社が従業員から預かり、税務署に納付する金額なので預り金などの負債です。",topic:"税金"},
+{id:85,type:"4択",q:"印紙税や固定資産税など、事業に関係する税金を処理する一般的な科目は？",opts:["租税公課","法人税等","受取利息","仮受金"],a:0,ex:"印紙税や固定資産税などは、通常、租税公課で処理します。",topic:"税金"},
+{id:86,type:"○×",q:"税抜方式で仕入時に支払った消費税は、仮払消費税として処理する。",opts:["○","×"],a:0,ex:"仕入や経費にかかる消費税は仮払消費税として処理します。",topic:"税金"},
+{id:87,type:"4択",q:"税抜方式で売上時に預かった消費税を処理する科目は？",opts:["仮払消費税","仮受消費税","未払法人税等","租税公課"],a:1,ex:"売上に伴い預かった消費税は仮受消費税です。",topic:"税金"},
+{id:88,type:"○×",q:"法人税等の中間納付額は、決算時に法人税等の年税額と精算する。",opts:["○","×"],a:0,ex:"中間納付額は仮払法人税等などで処理し、確定した年税額と精算します。",topic:"税金"},
+{id:89,type:"4択",q:"消費税の納付額を計算する基本的な考え方として正しいものは？",opts:["仮受消費税－仮払消費税","仮払消費税－売上高","売上高－仕入高","現金－預金"],a:0,ex:"基本的には預かった消費税から支払った消費税を差し引いて納付額を求めます。",topic:"税金"},
+{id:90,type:"○×",q:"従業員から預かった住民税は、会社が自治体へ納付するまで負債として扱う。",opts:["○","×"],a:0,ex:"会社が一時的に預かっている金額なので、預り金などの負債です。",topic:"税金"},
+
+{id:91,type:"4択",q:"貸借対照表が表すものは？",opts:["一定期間の経営成績","ある時点の財政状態","現金の入出金だけ","製品別の原価"],a:1,ex:"貸借対照表は決算日など一定時点の資産・負債・純資産を示します。",topic:"決算・財務諸表"},
+{id:92,type:"○×",q:"損益計算書は、一定期間の収益と費用を示し、利益を計算する財務諸表である。",opts:["○","×"],a:0,ex:"損益計算書は一定期間の経営成績を表します。",topic:"決算・財務諸表"},
+{id:93,type:"4択",q:"貸借対照表の基本的な関係式は？",opts:["資産＝負債＋純資産","資産＝収益－費用","負債＝資産＋純資産","利益＝資産＋負債"],a:0,ex:"資産は、負債と純資産の合計に等しくなります。",topic:"決算・財務諸表"},
+{id:94,type:"○×",q:"決算整理仕訳は、正しい期間損益や期末の財政状態を示すために行う。",opts:["○","×"],a:0,ex:"減価償却、棚卸、経過勘定などを整理し、決算数値を適切にします。",topic:"決算・財務諸表"},
+{id:95,type:"4択",q:"損益計算書で、売上高から売上原価を差し引いた利益は？",opts:["営業利益","売上総利益","経常利益","当期純利益"],a:1,ex:"売上総利益（粗利益）＝売上高－売上原価です。",topic:"決算・財務諸表"},
+{id:96,type:"○×",q:"貸借対照表の資産の部には、現金や売掛金、建物などが表示される。",opts:["○","×"],a:0,ex:"現金・売掛金・建物など、会社が保有する経済的資源が資産として表示されます。",topic:"決算・財務諸表"},
+{id:97,type:"4択",q:"売上総利益から販売費及び一般管理費を差し引いて求める利益は？",opts:["営業利益","経常利益","税引前当期純利益","当期純利益"],a:0,ex:"営業利益は本業の営業活動から得た利益を示します。",topic:"決算・財務諸表"},
+{id:98,type:"○×",q:"繰越利益剰余金は、純資産の部に表示される。",opts:["○","×"],a:0,ex:"繰越利益剰余金は株主資本を構成する利益剰余金で、純資産の部に表示されます。",topic:"決算・財務諸表"},
+{id:99,type:"4択",q:"決算で費用・収益の各勘定を締め切り、当期純利益などを振り替えるための勘定は？",opts:["損益","現金","繰越商品","資本金"],a:0,ex:"収益と費用を損益勘定に振り替えて、当期純利益または純損失を計算します。",topic:"決算・財務諸表"},
+{id:100,type:"○×",q:"キャッシュ・フロー計算書は、一定期間の現金及び現金同等物の増減を活動区分別に示す。",opts:["○","×"],a:0,ex:"営業活動・投資活動・財務活動によるキャッシュ・フローを表示します。",topic:"決算・財務諸表"},
+
+{id:101,type:"4択",q:"製品を作るために直接消費した材料費は、何に分類される？",opts:["直接材料費","間接材料費","販売費","営業外費用"],a:0,ex:"製品ごとに消費量を直接把握できる材料費は直接材料費です。",topic:"工業簿記"},
+{id:102,type:"○×",q:"工業簿記では、製品を製造するために発生した原価を集計する。",opts:["○","×"],a:0,ex:"材料費・労務費・経費などの製造原価を集計し、製品原価を計算します。",topic:"工業簿記"},
+{id:103,type:"4択",q:"製造原価の基本的な3要素の組合せは？",opts:["材料費・労務費・経費","資産・負債・純資産","売上・仕入・利益","現金・預金・売掛金"],a:0,ex:"製造原価は材料費、労務費、経費の3要素に分類されます。",topic:"工業簿記"},
+{id:104,type:"○×",q:"製造間接費は、特定の製品に直接結びつけることが難しい製造原価である。",opts:["○","×"],a:0,ex:"工場の減価償却費や複数製品に共通する補助材料費などが該当します。",topic:"工業簿記"},
+{id:105,type:"4択",q:"直接材料費10,000円、直接労務費8,000円、製造間接費5,000円の製造原価合計は？",opts:["13,000円","18,000円","23,000円","25,000円"],a:2,ex:"10,000円＋8,000円＋5,000円＝23,000円です。",topic:"工業簿記"},
+{id:106,type:"○×",q:"仕掛品は、製造途中でまだ完成していない製品を表す。",opts:["○","×"],a:0,ex:"仕掛品は製造過程にあり、まだ完成していないものです。",topic:"工業簿記"},
+{id:107,type:"4択",q:"完成した製品の原価を振り替える先の勘定科目は？",opts:["製品","仕掛品","材料","買掛金"],a:0,ex:"完成した製品は仕掛品から製品勘定へ振り替えます。",topic:"工業簿記"},
+{id:108,type:"○×",q:"個別原価計算は、製造指図書ごとに原価を集計する方法である。",opts:["○","×"],a:0,ex:"注文ごと・製造指図書ごとに原価を集計する生産形態に適しています。",topic:"工業簿記"},
+{id:109,type:"4択",q:"材料を工場で消費したとき、材料勘定から振り替える先として適切なのは？",opts:["仕掛品や製造間接費","売上","売掛金","資本金"],a:0,ex:"直接材料費は仕掛品へ、間接材料費は製造間接費へ振り替えます。",topic:"工業簿記"},
+{id:110,type:"○×",q:"製造原価報告書は、一定期間に発生した製造原価の内訳などを示す。",opts:["○","×"],a:0,ex:"材料費・労務費・経費などの製造原価の明細を示す資料です。",topic:"工業簿記"}
+];
+
+const STORE_KEY="bokiStudy";
+let data={answers:[],wrong:[]};
+try{const saved=JSON.parse(localStorage.getItem(STORE_KEY)||"null");if(saved&&Array.isArray(saved.answers)&&Array.isArray(saved.wrong))data=saved;}catch(e){}
+let selectedTopic="すべて",quizQuestions=[],quizIndex=0,answered=false,source="normal";
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(STORE_KEY,JSON.stringify(data));}
+function show(view){document.querySelectorAll("main section").forEach(s=>s.classList.add("hide"));$(view).classList.remove("hide");document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.view===view));if(view==="home")renderHome();if(view==="wrong")renderWrong();if(view==="history")renderHistory();}
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>show(b.dataset.view)));
+function renderTopics(){const g=$("topicGrid");g.innerHTML="";["すべて",...topics].forEach(t=>{const b=document.createElement("button");b.className="topic"+(selectedTopic===t?" selected":"");b.textContent=t;b.onclick=()=>{selectedTopic=t;renderTopics();};g.appendChild(b);});}
+function renderHome(){renderTopics();$("totalCount").textContent=data.answers.length;const correct=data.answers.filter(x=>x.correct).length;$("rateCount").textContent=data.answers.length?Math.round(correct/data.answers.length*100)+"%":"—";$("wrongCount").textContent=data.wrong.length;$("questionCountText").textContent=`全11分野・練習問題${questions.length}問`;}
+function shuffle(arr){return [...arr].sort(()=>Math.random()-.5);}
+function startQuiz(filter,kind="normal"){source=kind;let pool=questions.filter(q=>filter==="すべて"||q.topic===filter);if(kind==="wrong")pool=questions.filter(q=>data.wrong.includes(q.id));quizQuestions=shuffle(pool);quizIndex=0;if(!quizQuestions.length){alert("対象の問題がありません。");return;}show("quiz");renderQuestion();}
+function renderQuestion(){answered=false;const q=quizQuestions[quizIndex];$("quizTopic").textContent=q.topic;$("quizProgress").textContent=`${quizIndex+1} / ${quizQuestions.length}`;$("progressBar").style.width=((quizIndex)/quizQuestions.length*100)+"%";$("quizType").textContent=q.type==="○×"?"○×問題":"4択問題";$("questionText").textContent=q.q;$("choices").innerHTML="";$("feedback").innerHTML="";$("nextButton").classList.add("hide");$("finishButton").classList.add("hide");q.opts.forEach((o,i)=>{const b=document.createElement("button");b.className="choice";b.textContent=o;b.onclick=()=>answer(i);$("choices").appendChild(b);});}
+function answer(index){if(answered)return;answered=true;const q=quizQuestions[quizIndex],ok=index===q.a;document.querySelectorAll(".choice").forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add("correct");else if(i===index)b.classList.add("incorrect");});data.answers.push({id:q.id,correct:ok,date:new Date().toISOString()});if(ok)data.wrong=data.wrong.filter(id=>id!==q.id);else if(!data.wrong.includes(q.id))data.wrong.push(q.id);save();const f=$("feedback");f.className="feedback "+(ok?"good":"bad");f.innerHTML=`<strong>${ok?"正解！":"不正解"}</strong><div style="margin-top:6px">${q.ex}</div>`;$("progressBar").style.width=((quizIndex+1)/quizQuestions.length*100)+"%";if(quizIndex<quizQuestions.length-1)$("nextButton").classList.remove("hide");else $("finishButton").classList.remove("hide");}
+$("nextButton").onclick=()=>{quizIndex++;renderQuestion();};$("finishButton").onclick=()=>show("home");
+$("startSelected").onclick=()=>startQuiz(selectedTopic);$("startAll").onclick=()=>startQuiz("すべて");$("reviewWrong").onclick=()=>startQuiz("すべて","wrong");
+function renderWrong(){const list=$("wrongList");$("wrongTotal").textContent=data.wrong.length+"問";list.innerHTML="";if(!data.wrong.length){list.innerHTML='<p class="muted">今は復習待ちの問題はありません。</p>';$("reviewWrong").disabled=true;return;}$("reviewWrong").disabled=false;questions.filter(q=>data.wrong.includes(q.id)).forEach(q=>{const d=document.createElement("div");d.className="item";d.innerHTML=`<span class="pill">${q.topic}・${q.type}</span><strong style="margin-top:7px">${q.q}</strong><p><b>正解：</b>${q.opts[q.a]}</p><p class="muted">${q.ex}</p>`;list.appendChild(d);});}
+function renderHistory(){const correct=data.answers.filter(x=>x.correct).length;$("historyStats").innerHTML=`<div class="statgrid"><div class="stat"><div class="big">${data.answers.length}</div><div class="muted">解答数</div></div><div class="stat"><div class="big">${data.answers.length?Math.round(correct/data.answers.length*100)+"%":"—"}</div><div class="muted">正答率</div></div><div class="stat"><div class="big">${data.wrong.length}</div><div class="muted">復習待ち</div></div></div>`;const groups={};data.answers.forEach(a=>{const day=(a.date||"").slice(0,10)||"日付不明";if(!groups[day])groups[day]={n:0,c:0};groups[day].n++;if(a.correct)groups[day].c++;});const l=$("historyList");l.innerHTML="";Object.keys(groups).sort().reverse().forEach(day=>{const x=groups[day],d=document.createElement("div");d.className="item";d.innerHTML=`<div class="smallrow"><strong>${day}</strong><span>${x.n}問中${x.c}問正解（${Math.round(x.c/x.n*100)}%）</span></div>`;l.appendChild(d);});if(!data.answers.length)l.innerHTML='<p class="muted">まだ学習履歴はありません。</p>';}
+$("resetButton").onclick=()=>{if(confirm("学習履歴と間違えた問題をすべて削除します。よろしいですか？")){data={answers:[],wrong:[]};save();renderHistory();renderHome();}};
+renderHome();
+</script>
+</body></html>
