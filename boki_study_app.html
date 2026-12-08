@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#245b4a">
+<title>わたしの簿記トレーニング</title>
+<style>
+:root{--green:#245b4a;--pale:#edf5f0;--ink:#20312b;--muted:#68766f;--line:#dce6df;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:#f5f7f5;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif}
+header{background:var(--green);color:white;padding:22px 18px 20px}header h1{font-size:21px;margin:0 0 5px}header p{font-size:13px;margin:0;opacity:.9}
+main{max-width:650px;margin:auto;padding:16px}.tabs{display:flex;gap:7px;margin:0 0 14px;overflow:auto}
+.tabs button{white-space:nowrap;border:1px solid var(--line);background:white;color:var(--ink);border-radius:20px;padding:10px 13px;font-size:13px}
+.tabs button.active{background:var(--green);color:white;border-color:var(--green)}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:17px;margin-bottom:13px;box-shadow:0 2px 8px #173b2a0a}
+h2{font-size:18px;margin:0 0 12px}.muted{color:var(--muted);font-size:13px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--pale);padding:12px 8px;border-radius:12px;text-align:center}.stat b{display:block;font-size:22px;color:var(--green)}.stat span{font-size:11px;color:var(--muted)}
+button{font:inherit;cursor:pointer}.primary{width:100%;background:var(--green);color:white;border:0;border-radius:12px;padding:13px;font-weight:600;margin-top:12px}
+.option{display:block;width:100%;text-align:left;padding:13px;margin:9px 0;border:1px solid var(--line);border-radius:12px;background:white;color:var(--ink)}
+.option:disabled{opacity:1}.option.chosen{border:2px solid var(--green);background:var(--pale)}
+.feedback{padding:13px;border-radius:12px;margin-top:12px;line-height:1.6}.good{background:#e9f6ed}.bad{background:#fff0ed}
+.smallbtn{border:1px solid var(--line);background:white;border-radius:10px;padding:8px 11px;font-size:13px}
+.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.hidden{display:none}.pill{font-size:11px;background:var(--pale);color:var(--green);padding:4px 8px;border-radius:20px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:15px}
+</style>
+</head>
+<body>
+<header><h1>わたしの簿記トレーニング</h1><p>毎日少しずつ、理解を積み重ねよう。</p></header>
+<main>
+<nav class="tabs">
+<button class="active" data-tab="home">ホーム</button><button data-tab="quiz">問題演習</button><button data-tab="wrong">間違えた問題</button><button data-tab="history">学習履歴</button>
+</nav>
+<section id="home">
+<div class="card"><h2>学習状況</h2><div class="stats">
+<div class="stat"><b id="total">0</b><span>回答した問題</span></div>
+<div class="stat"><b id="rate">—</b><span>正答率</span></div>
+<div class="stat"><b id="wrongCount">0</b><span>復習する問題</span></div>
+</div><button class="primary" onclick="startQuiz(false)">問題を解く</button><button class="primary" style="background:#527467" onclick="startQuiz(true)">間違えた問題を復習</button></div>
+<div class="card"><h2>学習のヒント</h2><p class="muted">まずは仕訳の基本から。答えを選ぶと、正解と解説が表示されるよ。回答記録はこのiPhoneのブラウザ内に保存されます。</p></div>
+</section>
+<section id="quiz" class="hidden"><div class="card">
+<div class="muted" id="progress">問題</div><h2 id="question">問題を読み込み中</h2><div id="choices"></div><div id="feedback"></div><button class="primary hidden" id="next" onclick="nextQuestion()">次の問題</button>
+</div></section>
+<section id="wrong" class="hidden"><div class="card"><h2>復習リスト</h2><div id="wrongList"></div></div></section>
+<section id="history" class="hidden"><div class="card"><h2>学習履歴</h2><div id="historyList"></div><button class="smallbtn" onclick="resetHistory()">学習記録をリセット</button></div></section>
+<footer>学習記録はこのブラウザ内に保存されます。ブラウザのデータ消去や端末変更で失われる場合があります。</footer>
+</main>
+<script>
+const questions=[
+{id:1,type:"○×",q:"商品を仕入れ、代金を現金で支払った。仕訳では「仕入」を借方に記入する。",opts:["○","×"],a:0,ex:"正解。仕入は費用なので借方に記入するよ。現金は資産の減少なので貸方だよ。",topic:"仕訳"},
+{id:2,type:"4択",q:"現金で備品10,000円を購入したとき、貸方に記入する勘定科目は？",opts:["備品","現金","消耗品費","買掛金"],a:1,ex:"正解は現金。現金という資産が減少するので貸方に記入するよ。",topic:"仕訳"},
+{id:3,type:"○×",q:"借入金は、将来返済する義務なので負債に分類される。",opts:["○","×"],a:0,ex:"正解。借入金は返済義務があるため負債だよ。",topic:"勘定科目"},
+{id:4,type:"4択",q:"売掛金はどの分類に該当する？",opts:["資産","負債","純資産","収益"],a:0,ex:"正解は資産。あとで代金を受け取る権利なので資産に分類されるよ。",topic:"勘定科目"},
+{id:5,type:"○×",q:"水道光熱費は収益に分類される。",opts:["○","×"],a:1,ex:"正解は×。水道光熱費は費用に分類されるよ。",topic:"勘定科目"},
+{id:6,type:"4択",q:"商品を掛けで販売したとき、借方に記入する勘定科目は？",opts:["売上","売掛金","買掛金","仕入"],a:1,ex:"正解は売掛金。代金を後日受け取る権利が発生するため、資産の増加として借方に記入するよ。",topic:"仕訳"}
+];
+let session=[],idx=0,selected=null,answered=false;
+const load=()=>JSON.parse(localStorage.getItem("bokiStudy")||'{"answers":[],"wrong":[]}');
+const save=x=>localStorage.setItem("bokiStudy",JSON.stringify(x));
+function showTab(t){document.querySelectorAll("main>section").forEach(s=>s.classList.add("hidden"));document.getElementById(t).classList.remove("hidden");document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b.dataset.tab===t));if(t==="home")renderHome();if(t==="wrong")renderWrong();if(t==="history")renderHistory();}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function renderHome(){let d=load(),n=d.answers.length,c=d.answers.filter(x=>x.correct).length;document.getElementById("total").textContent=n;document.getElementById("rate").textContent=n?Math.round(c/n*100)+"%":"—";document.getElementById("wrongCount").textContent=d.wrong.length;}
+function startQuiz(review){let d=load();session=(review?questions.filter(q=>d.wrong.includes(q.id)):questions.slice()).sort(()=>Math.random()-.5);if(!session.length){alert("復習する問題はまだないよ。");return;}idx=0;showTab("quiz");renderQuestion();}
+function renderQuestion(){selected=null;answered=false;let q=session[idx];document.getElementById("progress").textContent=`${idx+1} / ${session.length}問　・　${q.topic}　・　${q.type}`;document.getElementById("question").textContent=q.q;let c=document.getElementById("choices");c.innerHTML="";q.opts.forEach((o,i)=>{let b=document.createElement("button");b.className="option";b.textContent=o;b.onclick=()=>choose(i);c.appendChild(b)});document.getElementById("feedback").innerHTML="";document.getElementById("next").classList.add("hidden");}
+function choose(i){if(answered)return;answered=true;let q=session[idx],ok=i===q.a,d=load();d.answers.push({id:q.id,correct:ok,date:new Date().toLocaleDateString("ja-JP")});if(!ok&&!d.wrong.includes(q.id))d.wrong.push(q.id);if(ok)d.wrong=d.wrong.filter(x=>x!==q.id);save(d);[...document.querySelectorAll(".option")].forEach((b,j)=>{b.disabled=true;if(j===i)b.classList.add("chosen")});document.getElementById("feedback").innerHTML=`<div class="feedback ${ok?"good":"bad"}"><b>${ok?"正解！":"不正解"}</b><br>${q.ex}</div>`;document.getElementById("next").textContent=idx===session.length-1?"ホームに戻る":"次の問題";document.getElementById("next").classList.remove("hidden");}
+function nextQuestion(){if(idx<session.length-1){idx++;renderQuestion()}else{showTab("home")}}
+function renderWrong(){let d=load(),el=document.getElementById("wrongList");el.innerHTML="";let qs=questions.filter(q=>d.wrong.includes(q.id));if(!qs.length){el.textContent="今のところ復習する問題はないよ。";return;}qs.forEach(q=>{let x=document.createElement("div");x.className="item";x.innerHTML=`<span class="pill">${q.topic}</span><p>${q.q}</p><small class="muted">正解：${q.opts[q.a]}</small><p class="muted">${q.ex}</p>`;el.appendChild(x)})}
+function renderHistory(){let d=load(),el=document.getElementById("historyList");el.innerHTML="";if(!d.answers.length){el.textContent="まだ学習記録はありません。";return;}let groups={};d.answers.forEach(a=>{groups[a.date]??={n:0,c:0};groups[a.date].n++;if(a.correct)groups[a.date].c++});Object.entries(groups).reverse().forEach(([date,v])=>{let x=document.createElement("div");x.className="item";x.textContent=`${date}　${v.n}問回答　正答率 ${Math.round(v.c/v.n*100)}%`;el.appendChild(x)})}
+function resetHistory(){if(confirm("学習記録と復習リストを消去する？")){localStorage.removeItem("bokiStudy");renderHistory();renderHome()}}
+renderHome();
+</script>
+</body></html>
